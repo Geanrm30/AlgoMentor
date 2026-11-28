@@ -545,7 +545,7 @@ pulsa **Generar ejercicio**, revisa los datos y guarda. El ejercicio queda dispo
   interfaz; el alto contraste redefine la paleta con la clase `alto-contraste`.
 - **Tutorial:** `Tutorial` oscurece la ventana, ilumina un elemento a la vez con un hueco animado y
   coloca una tarjeta explicativa al lado (Siguiente, Anterior, Omitir; también flechas y Esc). Se muestra
-  la primera vez y se repite desde Ayuda. Son seis pasos. Está inspirado en el recorrido de la calculadora de matrices.
+  la primera vez y se repite desde Ayuda. Son catorce pasos: bienvenida, barra lateral, tres del simulador (configurar, recorrer los pasos y pseudocódigo), práctica, retos, progreso, guía, búsqueda y grafos, comparador, biblioteca, atajos y ajustes. Está inspirado en el recorrido de la calculadora de matrices.
 - **Progreso:** las barras por habilidad se animan hasta su porcentaje y no se reinician al reutilizar celdas de la tabla.
 
 ---

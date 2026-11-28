@@ -620,19 +620,51 @@ public class MainApp extends Application {
                         + "biblioteca y retos. El indicador muestra dónde estás, el botón de las tres rayas la contrae y los "
                         + "atajos Ctrl+1 a Ctrl+8 abren las secciones principales.",
                 () -> barraLateral));
-        pasos.add(new Tutorial.Paso("Simulador",
+        Runnable irSimulador = () -> mostrar("simulador", "simulador.fxml", false);
+        pasos.add(new Tutorial.Paso("Simulador: configura",
                 "Elige un algoritmo, escribe números separados por coma (o pulsa Generar entrada) y presiona Simular. "
-                        + "Recorre los pasos con Siguiente y Anterior o con Reproducir, que tiene varias velocidades. Puedes ver "
-                        + "el arreglo como barras y, al costado, el pseudocódigo con la línea que se ejecuta.",
-                () -> contenido, () -> mostrar("simulador", "simulador.fxml", false)));
-        pasos.add(new Tutorial.Paso("Práctica y retos",
-                "En Práctica escribes tu respuesta y AlgoMentor la corrige y detecta tus errores; si te atascas, el modo "
-                        + "tutor da pistas sin revelar la solución. En Retos hay un desafío de 60 segundos y un cuestionario teórico.",
+                        + "Debajo del selector verás una explicación corta de cómo ordena ese método.",
+                () -> tarjeta(0), irSimulador));
+        pasos.add(new Tutorial.Paso("Simulador: recorre los pasos",
+                "Con Siguiente y Anterior avanzas o retrocedes un paso; Reproducir lo hace solo, con varias velocidades. "
+                        + "Marca \"Ver el arreglo como barras\" para ver las alturas en lugar de números.",
+                () -> tarjeta(1), irSimulador));
+        pasos.add(new Tutorial.Paso("Simulador: pseudocódigo",
+                "Al costado se resalta la línea del pseudocódigo que se ejecuta en cada paso, para que relaciones lo que "
+                        + "ves con el algoritmo.",
+                () -> tarjeta(2), irSimulador));
+        pasos.add(new Tutorial.Paso("Práctica",
+                "Aquí escribes tu respuesta a un ejercicio y AlgoMentor la corrige y detecta qué tipo de error cometiste. "
+                        + "Si te atascas, el modo tutor da pistas sin revelar la solución.",
                 () -> contenido, () -> mostrar("practica", "practica.fxml", true)));
+        pasos.add(new Tutorial.Paso("Retos",
+                "En el desafío de 60 segundos escribes cómo queda el arreglo tras el cambio indicado, y el cuestionario de 10 "
+                        + "preguntas repasa complejidad y técnicas. Tus mejores marcas se guardan en este equipo.",
+                () -> contenido, () -> mostrar("retos", "retos.fxml", true)));
         pasos.add(new Tutorial.Paso("Mi progreso y logros",
                 "Aquí ves tus aciertos, tu racha y el avance por habilidad. En la pestaña Logros se desbloquean las "
                         + "insignias, y desde Archivo puedes exportar un informe en PDF.",
                 () -> contenido, () -> mostrar("progreso", "progreso.fxml", true)));
+        pasos.add(new Tutorial.Paso("Guía de algoritmos",
+                "Una tabla que compara la técnica, la complejidad, la memoria y si cada método de ordenamiento es estable, "
+                        + "más una gráfica de cómo crece el trabajo al aumentar los datos.",
+                () -> contenido, () -> mostrar("guia", "guia-algoritmos.fxml", false)));
+        pasos.add(new Tutorial.Paso("Búsqueda y grafos",
+                "Visualiza la búsqueda lineal y binaria, el recorrido de grafos (BFS, DFS, Dijkstra), Fibonacci y las Torres "
+                        + "de Hanói, igual que en el simulador: un paso a la vez.",
+                () -> contenido, () -> mostrar("otros", "otros-algoritmos.fxml", false)));
+        pasos.add(new Tutorial.Paso("Comparar algoritmos",
+                "Ejecuta todos los métodos de ordenamiento con los mismos datos y compara cuántas comparaciones, intercambios y "
+                        + "escrituras hizo cada uno.",
+                () -> contenido, () -> mostrar("comparador", "comparador.fxml", false)));
+        pasos.add(new Tutorial.Paso("Biblioteca y comprobación",
+                "La Biblioteca reúne los algoritmos y ejercicios guardados, con búsqueda e historial. Comprobar sistema "
+                        + "verifica un sistema de ecuaciones con el servicio externo.",
+                () -> barraLateral, () -> mostrar("biblioteca", "gestion-contenido.fxml", true)));
+        pasos.add(new Tutorial.Paso("Atajos de teclado",
+                "Ctrl+1 abre el simulador, Ctrl+2 la práctica, Ctrl+3 tu progreso y Ctrl+5 el comparador. Los atajos de "
+                        + "cada sección aparecen junto a su nombre en la barra lateral.",
+                () -> barraLateral));
         pasos.add(new Tutorial.Paso("Ajustes y ayuda",
                 "En Ver puedes cambiar el tema, el fondo, el tamaño de letra y activar el alto contraste. Este recorrido se "
                         + "repite desde Ayuda, Tutorial de uso (F1).",
