@@ -18,7 +18,7 @@ public final class LogoMarca {
 
     public static Group crear(double lado) {
         LinearGradient superior = new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#67e8f9")), new Stop(1, Color.web("#38bdf8")));
+                new Stop(0, Color.web("#f0abfc")), new Stop(1, Color.web("#c084fc")));
         LinearGradient inferior = new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
                 new Stop(0, Color.web("#818cf8")), new Stop(1, Color.web("#8b5cf6")));
         Polygon arriba = new Polygon(0.14 * lado, 0, lado, 0, 0.86 * lado, 0.46 * lado, 0, 0.46 * lado);

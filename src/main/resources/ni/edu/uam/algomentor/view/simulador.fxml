@@ -24,7 +24,7 @@
                 </columnConstraints>
                 <VBox spacing="12" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS" GridPane.vgrow="NEVER">
                     <Label text="Estado del algoritmo" styleClass="section-title" />
-                    <Label text="Cian: elementos activos · Violeta: pivote de Quick Sort. Las escrituras actualizan la celda en su posición." wrapText="true" styleClass="subtitle" />
+                    <Label text="Violeta: elementos activos · Borde lila: pivote de Quick Sort. Las escrituras actualizan la celda en su posición." wrapText="true" styleClass="subtitle" />
                     <CheckBox fx:id="chkBarras" text="Ver el arreglo como barras" />
                     <ScrollPane fx:id="scrollArreglo" fitToHeight="true" fitToWidth="true" hbarPolicy="AS_NEEDED" vbarPolicy="NEVER" maxHeight="110">
                         <content><HBox fx:id="contenedorArreglo" alignment="BOTTOM_CENTER" spacing="8" /></content>

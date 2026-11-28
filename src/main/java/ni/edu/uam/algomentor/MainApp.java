@@ -413,8 +413,11 @@ public class MainApp extends Application {
         barraMenus = menu;
         HBox.setHgrow(menu, Priority.ALWAYS);
 
-        Region avatar = new Region();
-        avatar.getStyleClass().add("avatar");
+        // El avatar cambia con el rol: escudo dorado para el administrador, persona violeta para los demás.
+        Region iconoAvatar = Iconos.crear(administrador ? "escudo" : "usuario");
+        iconoAvatar.getStyleClass().add("ico-avatar");
+        StackPane avatar = new StackPane(iconoAvatar);
+        avatar.getStyleClass().addAll("avatar", administrador ? "avatar-admin" : "avatar-estudiante");
         avatar.setMinSize(28, 28);
         avatar.setPrefSize(28, 28);
         avatar.setMaxSize(28, 28);
@@ -423,6 +426,9 @@ public class MainApp extends Application {
         HBox chip = new HBox(8, avatar, usuario);
         chip.setAlignment(Pos.CENTER_LEFT);
         chip.getStyleClass().add("chip-usuario");
+        if (administrador) {
+            chip.getStyleClass().add("chip-admin");
+        }
 
         HBox barra = new HBox(14, menu, chip);
         barra.setAlignment(Pos.CENTER_LEFT);

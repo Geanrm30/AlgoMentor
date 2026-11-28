@@ -511,7 +511,7 @@ public class LoginController {
     private static Circle anillo() {
         Circle anillo = new Circle(34);
         anillo.setFill(Color.TRANSPARENT);
-        anillo.setStroke(Color.web("#67e8f9"));
+        anillo.setStroke(Color.web("#e9d5ff"));
         anillo.setStrokeWidth(2);
         anillo.setOpacity(0);
         return anillo;

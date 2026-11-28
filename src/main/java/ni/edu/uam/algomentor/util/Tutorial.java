@@ -155,7 +155,7 @@ public final class Tutorial {
         borde.setArcWidth(24);
         borde.setArcHeight(24);
         borde.setFill(Color.TRANSPARENT);
-        borde.setStroke(Color.web("#22d3ee"));
+        borde.setStroke(Color.web("#c4b5fd"));
         borde.setStrokeWidth(2.5);
         borde.setMouseTransparent(true);
         hueco.setArcWidth(24);

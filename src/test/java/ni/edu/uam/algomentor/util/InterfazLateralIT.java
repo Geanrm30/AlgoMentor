@@ -141,4 +141,56 @@ class InterfazLateralIT {
             return null;
         });
     }
+
+    @Test void elAvatarCambiaConElRol() throws Exception {
+        enHiloFx(() -> {
+            var perfil = new ni.edu.uam.algomentor.model.Perfil();
+            perfil.setId(1L);
+            perfil.setNombre("demo");
+            var app = new ni.edu.uam.algomentor.MainApp();
+            java.lang.reflect.Field escenario = ni.edu.uam.algomentor.MainApp.class.getDeclaredField("stage");
+            escenario.setAccessible(true);
+            escenario.set(app, new javafx.stage.Stage());
+            java.lang.reflect.Method crear = ni.edu.uam.algomentor.MainApp.class.getDeclaredMethod(
+                    "crearBarraSuperior", ni.edu.uam.algomentor.model.Perfil.class, javafx.scene.layout.BorderPane.class, boolean.class);
+            crear.setAccessible(true);
+            HBox usuario = (HBox) crear.invoke(app, perfil, new javafx.scene.layout.BorderPane(), false);
+            HBox admin = (HBox) crear.invoke(app, perfil, new javafx.scene.layout.BorderPane(), true);
+            javafx.scene.Node avatarUsuario = usuario.lookup(".avatar");
+            javafx.scene.Node avatarAdmin = admin.lookup(".avatar");
+            assertTrue(avatarUsuario.getStyleClass().contains("avatar-estudiante"));
+            assertNotNull(avatarUsuario.lookup(".ico-usuario"));
+            assertTrue(avatarAdmin.getStyleClass().contains("avatar-admin"));
+            assertNotNull(avatarAdmin.lookup(".ico-escudo"));
+            assertTrue(admin.getStyleClass().contains("chip-admin") || admin.lookup(".chip-admin") != null);
+            assertNull(usuario.lookup(".chip-admin"));
+            return null;
+        });
+    }
+
+    @Test void elIndicadorSeEstiraAlMoversePeroTerminaConSuAltoNormal() throws Exception {
+        BarraLateral[] barra = new BarraLateral[1];
+        javafx.scene.Node[] indicador = new javafx.scene.Node[1];
+        double[] alto = new double[1];
+        enHiloFx(() -> {
+            barra[0] = crear(new AtomicInteger(), new boolean[1]);
+            Scene escena = new Scene(new StackPane(barra[0]), 800, 600);
+            barra[0].applyCss();
+            barra[0].layout();
+            barra[0].seleccionar("a");
+            indicador[0] = barra[0].lookup(".indicador-nav");
+            alto[0] = ((javafx.scene.layout.Region) indicador[0]).getPrefHeight();
+            barra[0].seleccionar("c");
+            return null;
+        });
+        Thread.sleep(1200);
+        double[] fin = new double[2];
+        enHiloFx(() -> {
+            fin[0] = ((javafx.scene.layout.Region) indicador[0]).getPrefHeight();
+            fin[1] = indicador[0].getLayoutY() - barra[0].boton("c").getLayoutY();
+            return null;
+        });
+        assertEquals(alto[0], fin[0], 0.5, "tras el viaje el indicador recupera su alto");
+        assertEquals(0, fin[1], 0.5, "y queda justo sobre el botón elegido");
+    }
 }

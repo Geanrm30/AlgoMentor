@@ -461,9 +461,15 @@ public class SimuladorController {
     }
 
     private Label celda(String valor, boolean activa) {
-        Label celda = new Label(valor);
+        // Ancho mínimo de 52 px, pero nunca menor que el texto: un "-34" no debe quedar como "...".
+        Label celda = new Label(valor) {
+            @Override
+            protected double computePrefWidth(double alto) {
+                return Math.max(52, super.computePrefWidth(alto));
+            }
+        };
         celda.getStyleClass().add(activa ? "valor-activo" : "valor-arreglo");
-        celda.setMinWidth(52);
+        celda.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         celda.setMinHeight(48);
         celda.setAlignment(Pos.CENTER);
         return celda;

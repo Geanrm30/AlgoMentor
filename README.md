@@ -490,8 +490,14 @@ pulsa **Generar ejercicio**, revisa los datos y guarda. El ejercicio queda dispo
   a través del panel el fondo se ve difuminado y en los huecos entre paneles, nítido. En Ver, Fondo se puede cambiar a
   tarjetas translúcidas sin vidrio. El efecto se calcula con imágenes, sin pedirle nada al sistema operativo.
 - **Barra lateral:** `BarraLateral` construye la navegación con íconos vectoriales (`Iconos`, formas SVG en el CSS) y
-  un indicador que se desliza con la animación de la sección elegida. Los atajos de teclado se registran en la
-  escena, de modo que siguen funcionando sin menús.
+  un indicador líquido: al cambiar de sección el borde que va delante llega primero y el de atrás lo sigue, así que se
+  estira durante el viaje y se recoge al llegar. Los atajos de teclado se registran en la escena, de modo que siguen
+  funcionando sin menús.
+- **Paleta:** un solo acento violeta/lila (el cian y el azul se retiraron). Los campos, combos y botones secundarios son
+  vidrio (blanco con baja opacidad y borde fino), el botón principal va de violeta a magenta, y la tabla y la franja de
+  celdas del simulador son translúcidas. El alto contraste conserva sus colores propios.
+- **Avatar por rol:** la barra superior muestra un escudo dorado para el administrador y una persona violeta para el
+  resto de las cuentas.
 - **Efectos de botón:** `EfectosBoton` pone un ícono a cada botón según su texto y le da su animación: Actualizar
   gira, Exportar e Importar sacan y meten la flecha, Generar y Limpiar giran, Simular y Ver pulsan. Guardar y
   Verificar cambian el ícono por un check verde (o una cruz roja si falla) y Eliminar encoge el botón hasta un
@@ -748,7 +754,7 @@ y límites visuales con la importación JSON. Los nuevos motores rechazan arregl
 ## 9. Pruebas
 
 La última ejecución local (`mvn test` más las pruebas de interfaz JavaFX bajo un display virtual) obtuvo
-**352 pruebas aprobadas**, sin fallos ni omisiones. Las pruebas que usan PostgreSQL real
+**360 pruebas aprobadas**, sin fallos ni omisiones. Las pruebas que usan PostgreSQL real
 (`PersistenciaAprendizajeIT` y `NuevosAlgoritmosPostgresIT`) necesitan la base de datos y no se declaran
 aprobadas en esa ejecución.
 

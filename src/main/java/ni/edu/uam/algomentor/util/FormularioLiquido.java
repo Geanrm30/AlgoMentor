@@ -15,6 +15,12 @@ import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
+import javafx.scene.shape.ClosePath;
+import javafx.scene.shape.CubicCurveTo;
+import javafx.scene.shape.LineTo;
+import javafx.scene.shape.MoveTo;
+import javafx.scene.shape.Path;
+import javafx.scene.shape.PathElement;
 import javafx.util.Duration;
 
 import java.util.ArrayList;
@@ -41,7 +47,7 @@ public final class FormularioLiquido extends Pane {
     private final DoubleProperty anchoPastilla = new SimpleDoubleProperty();
     private final DoubleProperty alturaTotal = new SimpleDoubleProperty(ALTO_PASTILLA);
     private final List<Region> filas = new ArrayList<>();
-    private final List<Region> cuellos = new ArrayList<>();
+    private final List<Path> cuellos = new ArrayList<>();
     private Disposicion disposicion = disponer(new double[0]);
     private Timeline movimiento;
     private Timeline cambioPastilla;
@@ -91,6 +97,30 @@ public final class FormularioLiquido extends Pane {
         return 1 - Math.exp(-5.5 * t) * Math.cos(9.5 * t);
     }
 
+    /**
+     * Contorno de un cuello de líquido entre dos superficies: los lados se abren con acuerdos curvos en los dos
+     * extremos (como una gota que se estira antes de soltarse) y se afinan en el centro. {@code y} es el borde de
+     * la superficie de arriba y {@code hueco} la distancia hasta la de abajo.
+     */
+    public static List<PathElement> contornoCuello(double centroX, double grosor, double y, double hueco) {
+        double acuerdo = Math.min(hueco / 2, 16);
+        double g = grosor / 2;
+        double e = g + acuerdo * 1.3;
+        double k = (e - g) * 0.45;
+        double abajo = y + hueco;
+        List<PathElement> trazo = new ArrayList<>();
+        trazo.add(new MoveTo(centroX - e, y));
+        trazo.add(new CubicCurveTo(centroX - g - k, y, centroX - g, y + acuerdo * 0.55, centroX - g, y + acuerdo));
+        trazo.add(new LineTo(centroX - g, abajo - acuerdo));
+        trazo.add(new CubicCurveTo(centroX - g, abajo - acuerdo * 0.55, centroX - g - k, abajo, centroX - e, abajo));
+        trazo.add(new LineTo(centroX + e, abajo));
+        trazo.add(new CubicCurveTo(centroX + g + k, abajo, centroX + g, abajo - acuerdo * 0.55, centroX + g, abajo - acuerdo));
+        trazo.add(new LineTo(centroX + g, y + acuerdo));
+        trazo.add(new CubicCurveTo(centroX + g, y + acuerdo * 0.55, centroX + g + k, y, centroX + e, y));
+        trazo.add(new ClosePath());
+        return trazo;
+    }
+
     // ---------- Contenido ----------
 
     /** Cambia las filas del formulario (por ejemplo, de inicio de sesión a registro); quedan ocultas hasta abrir. */
@@ -102,7 +132,7 @@ public final class FormularioLiquido extends Pane {
         cuellos.clear();
         double[] alturas = new double[nuevas.size()];
         for (int i = 0; i < nuevas.size(); i++) {
-            Region cuello = new Region();
+            Path cuello = new Path();
             cuello.getStyleClass().add("cuello-liquido");
             cuello.setMouseTransparent(true);
             cuello.setVisible(false);
@@ -195,15 +225,14 @@ public final class FormularioLiquido extends Pane {
             } else {
                 siguienteTop = pastilla.getLayoutY();
             }
-            Region cuello = cuellos.get(i);
+            Path cuello = cuellos.get(i);
             double grosor = this.ancho * 0.28 * Math.sin(Math.PI * pc);
             double hueco = siguienteTop - base;
-            cuello.setVisible(grosor > 1 && hueco > 1 && fila.isVisible());
-            cuello.setLayoutX((this.ancho - grosor) / 2);
-            cuello.setLayoutY(base);
-            cuello.setMinSize(grosor, Math.max(0, hueco));
-            cuello.setPrefSize(grosor, Math.max(0, hueco));
-            cuello.setMaxSize(grosor, Math.max(0, hueco));
+            boolean ver = grosor > 1 && hueco > 1 && fila.isVisible();
+            cuello.setVisible(ver);
+            if (ver) {
+                cuello.getElements().setAll(contornoCuello(this.ancho / 2, grosor, base, hueco));
+            }
         }
     }
 

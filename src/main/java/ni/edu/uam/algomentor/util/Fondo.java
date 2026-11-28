@@ -35,11 +35,11 @@ public final class Fondo {
     /** Posición (fracción del ancho y del alto), radio (fracción del lado mayor), color y opacidad de cada mancha. */
     private static final double[][] OSCURO = {
             {0.14, 0.18, 0.30, 0x7c3aed, 0.48}, {0.88, 0.14, 0.26, 0xdb2777, 0.32},
-            {0.78, 0.88, 0.30, 0x0ea5a5, 0.32}, {0.10, 0.90, 0.28, 0x4f46e5, 0.42},
+            {0.78, 0.88, 0.30, 0xc026d3, 0.30}, {0.10, 0.90, 0.28, 0x6d28d9, 0.44},
             {0.50, 0.50, 0.22, 0x9333ea, 0.24}};
     private static final double[][] CLARO = {
             {0.14, 0.18, 0.30, 0xc4b5fd, 0.60}, {0.88, 0.14, 0.26, 0xfda4af, 0.45},
-            {0.78, 0.88, 0.30, 0x93c5fd, 0.55}, {0.10, 0.90, 0.28, 0x6ee7b7, 0.40},
+            {0.78, 0.88, 0.30, 0xd8b4fe, 0.55}, {0.10, 0.90, 0.28, 0xf5d0fe, 0.45},
             {0.50, 0.50, 0.22, 0xe9d5ff, 0.40}};
 
     private Fondo() { }
@@ -72,7 +72,7 @@ public final class Fondo {
                 {-100, 700, 300, 420, 700, 900, 1100, 560, 1700, 330, 120},
                 {-100, 520, 350, 260, 800, 700, 1300, 380, 1700, 180, 80},
                 {-100, 880, 500, 760, 900, 500, 1200, 760, 1700, 640, 60}};
-        String[] colores = claro ? new String[]{"#818cf8", "#38bdf8", "#c084fc"} : new String[]{"#22d3ee", "#6366f1", "#8b5cf6"};
+        String[] colores = claro ? new String[]{"#818cf8", "#f0abfc", "#c084fc"} : new String[]{"#e879f9", "#a78bfa", "#8b5cf6"};
         for (int i = 0; i < trazos.length; i++) {
             double[] t = trazos[i];
             Path cinta = new Path(new MoveTo(t[0], t[1]), new CubicCurveTo(t[2], t[3], t[4], t[5], t[6], t[7]),

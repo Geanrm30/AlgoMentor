@@ -42,6 +42,7 @@ public final class BarraLateral extends VBox {
     private final Label marca = new Label("AlgoMentor");
     private final Consumer<Boolean> alContraer;
     private Timeline movimiento;
+    private final BordesIndicador borde = new BordesIndicador();
     private Timeline ancho;
     private String seleccion;
     private boolean contraida;
@@ -185,26 +186,68 @@ public final class BarraLateral extends VBox {
         double w = activo.getWidth() > 0 ? activo.getWidth() : lista.getWidth();
         boolean primeraVez = !indicador.isVisible();
         indicador.setVisible(true);
-        indicador.setMinHeight(ALTO_ELEMENTO);
-        indicador.setPrefHeight(ALTO_ELEMENTO);
-        indicador.setMaxHeight(ALTO_ELEMENTO);
         if (movimiento != null) {
             movimiento.stop();
         }
         if (animar && !primeraVez) {
-            movimiento = new Timeline(new KeyFrame(Duration.millis(380),
-                    new KeyValue(indicador.layoutYProperty(), y, Interpolator.SPLINE(0.16, 1, 0.3, 1)),
-                    new KeyValue(indicador.layoutXProperty(), x),
-                    new KeyValue(indicador.prefWidthProperty(), w),
-                    new KeyValue(indicador.minWidthProperty(), w),
-                    new KeyValue(indicador.maxWidthProperty(), w)));
+            // Efecto líquido: el borde que va delante llega rápido y el de atrás lo sigue, así el indicador se
+            // estira durante el viaje y se recoge al llegar, como una gota que se desplaza.
+            boolean baja = y > borde.getTope();
+            double destinoTope = y;
+            double destinoBase = y + ALTO_ELEMENTO;
+            Duration retraso = Duration.millis(70);
+            Duration rapido = Duration.millis(300);
+            Duration lento = Duration.millis(430);
+            movimiento = new Timeline(
+                    new KeyFrame(Duration.ZERO,
+                            new KeyValue(borde.topeProperty(), borde.getTope()),
+                            new KeyValue(borde.baseProperty(), borde.getBase())),
+                    new KeyFrame(baja ? lento : rapido,
+                            new KeyValue(borde.topeProperty(), destinoTope, Interpolator.SPLINE(0.3, 0.9, 0.3, 1))),
+                    new KeyFrame(baja ? rapido : lento,
+                            new KeyValue(borde.baseProperty(), destinoBase, Interpolator.SPLINE(0.3, 0.9, 0.3, 1))),
+                    new KeyFrame(Duration.millis(430).add(retraso),
+                            new KeyValue(indicador.layoutXProperty(), x),
+                            new KeyValue(indicador.prefWidthProperty(), w),
+                            new KeyValue(indicador.minWidthProperty(), w),
+                            new KeyValue(indicador.maxWidthProperty(), w)));
             movimiento.play();
         } else {
+            borde.fijar(y, y + ALTO_ELEMENTO);
             indicador.setLayoutX(x);
-            indicador.setLayoutY(y);
             indicador.setMinWidth(w);
             indicador.setPrefWidth(w);
             indicador.setMaxWidth(w);
+        }
+    }
+
+    /** Los dos bordes (superior e inferior) del indicador se animan por separado para estirarlo como un líquido. */
+    private final class BordesIndicador {
+        private final javafx.beans.property.DoubleProperty tope = new javafx.beans.property.SimpleDoubleProperty();
+        private final javafx.beans.property.DoubleProperty base = new javafx.beans.property.SimpleDoubleProperty();
+
+        BordesIndicador() {
+            tope.addListener((o, a, b) -> aplicar());
+            base.addListener((o, a, b) -> aplicar());
+        }
+
+        javafx.beans.property.DoubleProperty topeProperty() { return tope; }
+        javafx.beans.property.DoubleProperty baseProperty() { return base; }
+        double getTope() { return tope.get(); }
+        double getBase() { return base.get(); }
+
+        void fijar(double arriba, double abajo) {
+            tope.set(arriba);
+            base.set(abajo);
+            aplicar();
+        }
+
+        private void aplicar() {
+            double alto = Math.max(ALTO_ELEMENTO * 0.6, base.get() - tope.get());
+            indicador.setLayoutY(tope.get());
+            indicador.setMinHeight(alto);
+            indicador.setPrefHeight(alto);
+            indicador.setMaxHeight(alto);
         }
     }
 }
