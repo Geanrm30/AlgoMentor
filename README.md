@@ -2,7 +2,7 @@
 
 # AlgoMentor
 
-**Nueve algoritmos interactivos, práctica con detección de errores por habilidad, intercambio de ejercicios e informes PDF de progreso.**
+**Veintidós algoritmos interactivos, retos, logros, práctica con detección de errores por habilidad, intercambio de ejercicios e informes PDF de progreso.**
 
 Programación de Aplicaciones de Escritorio · Universidad Americana (UAM) · Ingeniería de Sistemas
 
@@ -39,7 +39,7 @@ Programación de Aplicaciones de Escritorio · Universidad Americana (UAM) · In
 
 ## 1. Descripción general
 
-AlgoMentor es una aplicación de escritorio para aprender algoritmos paso a paso. Cuenta con siete
+AlgoMentor es una aplicación de escritorio para aprender algoritmos paso a paso. Cuenta con trece
 algoritmos de ordenamiento y dos métodos de álgebra lineal. **Explica cada operación**, verifica
 las respuestas del estudiante, clasifica sus errores por habilidad y guarda el historial en PostgreSQL
 mediante Hibernate.
@@ -48,17 +48,24 @@ mediante Hibernate.
 
 | Categoría | Algoritmos |
 |---|---|
-| Ordenamiento (7) | Bubble Sort, Insertion Sort, Quick Sort, Merge Sort, Counting Sort, Radix Sort y Bucket Sort. |
+| Ordenamiento (13) | Bubble Sort, Insertion Sort, Selection Sort, Shell Sort, Quick Sort, Merge Sort, Heap Sort, Cocktail Sort, Comb Sort, Gnome Sort, Counting Sort, Radix Sort y Bucket Sort. |
 | Álgebra lineal (2) | Gauss y Gauss-Jordan. |
 
 ### Características principales
 
 | Área | Capacidad |
 |---|---|
-| Simulación | Nueve algoritmos con recorrido paso a paso, generación de entradas, animaciones y audio opcional. |
+| Simulación | Quince algoritmos con recorrido paso a paso, descripción de la mecánica de cada ordenamiento, generación de entradas y animaciones. |
+| Guía de algoritmos | Tabla que compara los trece ordenamientos (técnica, mejor, promedio y peor caso, memoria extra, estabilidad) y explica cómo ordena cada uno. |
+| Reproducción | Reproducción automática con cuatro velocidades, vista del arreglo como barras y pseudocódigo con la línea del paso actual resaltada. |
+| Búsqueda, grafos y recursividad | Búsqueda lineal y binaria, recorridos BFS y DFS, Dijkstra, Fibonacci con memorización y Torres de Hanoi, con grafo y torres dibujados paso a paso. |
+| Retos | Desafío de 60 segundos (predecir el arreglo tras un número de cambios), cuestionario teórico de 10 preguntas generadas al azar. Los 12 logros están en la pestaña Logros de Mi progreso. |
+| Modo tutor | En Práctica, hasta tres pistas escalonadas que no revelan la respuesta y un consejo según tu error más frecuente. |
+| Accesibilidad | Tamaño de letra (cuatro niveles) y alto contraste en el menú Ver; se recuerdan entre ejecuciones. |
+| Tutorial | Recorrido guiado que ilumina cada parte de la interfaz; se muestra la primera vez y se repite desde Ayuda, Tutorial de uso (F1). |
 | Aritmética | Fracciones exactas con `BigInteger` (`Fraccion`), sin errores de redondeo en matrices. |
 | Práctica | Evaluación de arreglos ordenados y operaciones de fila, con detección de errores. |
-| Comparación | Métricas de ejecución de los siete algoritmos de ordenamiento. |
+| Comparación | Métricas de ejecución de los trece algoritmos de ordenamiento. |
 | Habilidades | Clasificación de errores en Signos, Fracciones, Aritmetica y Procedimiento. |
 | Persistencia | Perfiles, intentos, pasos, errores y progreso mediante Hibernate ORM y PostgreSQL. |
 | Informes | Exportación de informes PDF de progreso con JasperReports y consultas HQL. |
@@ -108,7 +115,7 @@ desde la raíz del proyecto, archivo incluido en `.gitignore`.
 
 Ejecuta en la base `algomentor` el archivo `src/main/resources/ni/edu/uam/algomentor/db/schema.sql`.
 El script define las tablas y sus relaciones, incluyendo `cuenta`, crea las cuatro habilidades
-iniciales (Signos, Fracciones, Aritmetica y Procedimiento) y registra los nueve algoritmos del catálogo.
+iniciales (Signos, Fracciones, Aritmetica y Procedimiento) y registra los quince algoritmos del catálogo.
 
 **Bases existentes:** al abrir la aplicación se crea la tabla de cuentas si falta, sin recrear ni
 borrar datos (también puedes ejecutar manualmente
@@ -181,17 +188,22 @@ el detalle técnico en consola.
 
 ## 3. Módulos de la aplicación
 
-Tras iniciar sesión, la ventana principal tiene una barra de menú que lleva a cada sección:
+Tras iniciar sesión, la ventana principal tiene una **barra lateral** con las secciones y una barra superior con
+tres menús. El indicador de color se desliza hasta la sección activa; el botón de las tres rayas contrae la barra
+a solo íconos (se recuerda entre ejecuciones) y, contraída, cada ícono muestra su nombre y su atajo al pasar el cursor.
 
-| Menú | Opciones |
+| Grupo de la barra lateral | Secciones |
+|---|---|
+| **Mi avance** | Mi progreso (con la pestaña Logros) y Retos. |
+| **Aprender** | Simular, Práctica, Guía de algoritmos y Búsqueda y grafos. |
+| **Herramientas** | Comparar, Comprobar sistema (math.js) y Biblioteca. |
+| **Administración** | Resumen general e Informes. Solo aparece para cuentas administradoras. |
+
+| Menú superior | Opciones |
 |---|---|
 | **Archivo** | Exportar ejercicios, Importar ejercicios, Exportar informe de progreso (PDF; un administrador elige primero el perfil), Cambiar contraseña, Cerrar sesión y Salir. |
-| **Inicio** | Mi progreso. |
-| **Administración** | Resumen general e Informes (vista previa y PDF de cada informe global). Solo aparece para cuentas administradoras. |
-| **Aprender** | Simular, Práctica y Comandos. |
-| **Herramientas** | Comparar algoritmos, Comprobar sistema (math.js) y Biblioteca de contenido. |
-| **Ver** | Tema claro u oscuro. |
-| **Ayuda** | Acerca de AlgoMentor. |
+| **Ver** | Tema claro u oscuro, alto contraste, tamaño de letra y pantalla completa. |
+| **Ayuda** | Tutorial de uso y Acerca de AlgoMentor. |
 
 **Clic derecho:** además del menú, casi todas las pantallas tienen un menú contextual.
 
@@ -214,14 +226,15 @@ Atajos de teclado (en macOS, `Cmd` en lugar de `Ctrl`):
 | `Ctrl+1` | Simular | `Ctrl+6` | Comprobar sistema |
 | `Ctrl+2` | Práctica | `Ctrl+7` | Biblioteca de contenido |
 | `Ctrl+3` | Mi progreso | `Ctrl+E` | Exportar informe PDF |
-| `Ctrl+4` | Comandos | `Ctrl+Shift+E` / `Ctrl+I` | Exportar / importar ejercicios |
-| `Ctrl+9` | Informes (administradores) | | |
+| `Ctrl+8` | Guía de algoritmos | `Ctrl+Shift+E` / `Ctrl+I` | Exportar / importar ejercicios |
+| `Ctrl+9` | Informes (administradores) | `Ctrl+Shift+8` | Búsqueda, grafos y recursividad |
+| `Ctrl+Shift+R` | Retos | `F1` | Tutorial de uso |
 | `Ctrl+T` | Tema claro u oscuro | `Ctrl+Shift+L` / `Ctrl+Q` | Cerrar sesión / salir |
 | `Ctrl+Shift+P` | Cambiar contraseña | | |
 | `F11` | Pantalla completa | | |
 
 Las secciones con datos (Resumen, Progreso, Práctica y Biblioteca) se cargan de nuevo cada vez que se
-abren, para mostrar los cambios recientes. Simular, Comandos, Comparar y Comprobar sistema conservan
+abren, para mostrar los cambios recientes. Simular, Comparar y Comprobar sistema conservan
 lo que estabas haciendo.
 
 **Actualización automática:** Resumen y Progreso consultan la base de datos cada 10 segundos y cuando la
@@ -232,14 +245,14 @@ datos cambiaron, así que no pierden la selección ni parpadean; **Actualizar** 
 
 La aplicación inicia con el tema oscuro; usa **Ver > Tema claro** para alternar su apariencia; la elección se recuerda al cerrar y volver a abrir la aplicación, y también se aplica en la pantalla de inicio de sesión. La ventana se abre maximizada; **Ver > Pantalla completa** (`F11`) la lleva a pantalla completa real.
 
-1. **Entrada.** Selecciona uno de los nueve algoritmos. En Simular puedes introducir enteros
+1. **Entrada.** Selecciona uno de los quince algoritmos. En Simular puedes introducir enteros
    separados por comas sin un límite fijo de elementos; para Gauss y Gauss-Jordan completa una matriz ampliada. **Generar entrada**
    crea un ejemplo para el método seleccionado.
 2. **Recorrido.** Pulsa **Anterior** o **Siguiente** para recorrer las operaciones, sus estados y
    explicaciones en español. Se distinguen las comparaciones, los intercambios, las escrituras,
    las particiones, las mezclas, los conteos y las distribuciones según el algoritmo.
-3. **Audio.** Puedes cargar y reproducir un MP3 o WAV local por paso; el texto permanece visible.
-   Los audios no se guardan en PostgreSQL ni se incluyen en el repositorio.
+3. **Mecánica.** Al elegir un ordenamiento aparece una descripción breve de cómo ordena. La sección
+   **Aprender, Guía de algoritmos** (Ctrl+8) compara todos los métodos en una tabla y en una gráfica.
 
 Quick Sort identifica el pivote en violeta. Los arreglos anchos tienen desplazamiento horizontal.
 Las operaciones matriciales usan fracciones exactas; `Clasificador` determina si el sistema tiene
@@ -268,7 +281,7 @@ una solución única, infinitas soluciones o ninguna solución.
 Inicia sesión con tu cuenta y selecciona un ejercicio guardado. La práctica usa el perfil asociado
 a la sesión; no permite elegir perfiles ajenos.
 
-- **Ordenamiento:** responde con el arreglo final para cualquiera de los siete métodos.
+- **Ordenamiento:** responde con el arreglo final para cualquiera de los trece métodos.
 - **Gauss y Gauss-Jordan:** elige una operación de filas (intercambiar, escalar o eliminar). El formulario
   muestra solo los datos que esa operación necesita (dos filas, una fila y un factor, o fila destino, fila origen
   y factor k) y escribe en vivo la operación, por ejemplo `F2 ← F2 − (3) · F1`; si una fila no existe, se repite
@@ -286,35 +299,9 @@ cuentan en Procedimiento. `RegistroPracticaService` conecta la evaluación con `
 
 ![Práctica: corrección con el error detectado](docs/capturas/practica-error.png)
 
-### 3.3 Terminal y Comparar
+### 3.3 Comparar
 
-**Terminal.** Escribe `ayuda` para consultar los comandos educativos. No ejecuta comandos del sistema
-operativo. Además de los comandos originales, admite `ordenar quick`, `ordenar merge`, `ordenar counting`,
-`ordenar radix` y `ordenar bucket`.
-
-```text
-ordenar quick 4,-2,0,4,-7
-ordenar radix 2147483647,-2147483648,0
-```
-
-![Quick Sort ejecutado en la terminal educativa](docs/capturas/terminal-quick.png)
-
-*Traza de Quick Sort con comparaciones, particiones e intercambios.*
-
-<details>
-<summary>Más ejemplos de la terminal: Radix Sort y Gauss-Jordan</summary>
-
-![Radix Sort con enteros negativos desde la terminal](docs/capturas/terminal-radix.png)
-
-*Radix Sort: conteo de frecuencias y distribución estable, incluyendo números negativos.*
-
-![Resolución de un sistema mediante Gauss-Jordan desde la terminal](docs/capturas/terminal-jordan.png)
-
-*Gauss-Jordan resuelve el sistema y devuelve la solución exacta x1 = 4, x2 = -5.*
-
-</details>
-
-**Comparar.** Utiliza el mismo arreglo para analizar los siete ordenamientos. La tabla distingue
+**Comparar.** Utiliza el mismo arreglo para analizar los trece ordenamientos. La tabla distingue
 comparaciones, intercambios, escrituras en el arreglo, escrituras internas de cubetas, conteos,
 distribuciones y pasos educativos. Las métricas describen la traza del método, no un tiempo de ejecución.
 
@@ -482,7 +469,7 @@ v1;ARREGLO;8,3,6,1
 v1;MATRIZ;2x3;2,1,5|1,-1,1
 ```
 
-Después de actualizar el esquema, selecciona cualquiera de los nueve algoritmos, elige la dificultad,
+Después de actualizar el esquema, selecciona cualquiera de los quince algoritmos, elige la dificultad,
 pulsa **Generar ejercicio**, revisa los datos y guarda. El ejercicio queda disponible para Práctica.
 
 ![Biblioteca: algoritmos](docs/capturas/biblioteca-algoritmos.png)
@@ -493,8 +480,29 @@ pulsa **Generar ejercicio**, revisa los datos y guarda. El ejercicio queda dispo
 
 ## 4. Interfaz y animaciones
 
-- **Tema oscuro:** `algomentor.css` define la paleta (cian y violeta), las tarjetas, los botones, las
-  tablas y los diálogos. `Tema` aplica la misma hoja de estilos a los cuadros de alerta.
+- **Tema de vidrio:** `algomentor.css` define la paleta, las tarjetas translúcidas, los botones, las tablas y los
+  diálogos, en versión oscura y clara. Detrás de todo hay un fondo de malla de gradiente (`Fondo`: manchas de color
+  difuminadas y, en el oscuro, partículas tenues), que en la aplicación es estático y se guarda en caché para no
+  gastar procesador. `Tema` aplica la misma hoja de estilos a los cuadros de alerta.
+- **Vidrio esmerilado:** el fondo morado de siempre (la malla de color con cintas tenues) se dibuja una sola vez
+  como imagen (`FondoVidrio`) y es el fondo de la ventana. Cada panel (`VidrioEsmerilado`) lleva por dentro una copia
+  muy desenfocada de esa misma imagen, colocada justo donde estaría el fondo y siguiéndolo al desplazarse, de modo que
+  a través del panel el fondo se ve difuminado y en los huecos entre paneles, nítido. En Ver, Fondo se puede cambiar a
+  tarjetas translúcidas sin vidrio. El efecto se calcula con imágenes, sin pedirle nada al sistema operativo.
+- **Barra lateral:** `BarraLateral` construye la navegación con íconos vectoriales (`Iconos`, formas SVG en el CSS) y
+  un indicador líquido: al cambiar de sección el borde que va delante llega primero y el de atrás lo sigue, así que se
+  estira durante el viaje y se recoge al llegar. Los atajos de teclado se registran en la escena, de modo que siguen
+  funcionando sin menús.
+- **Paleta:** un solo acento violeta/lila (el cian y el azul se retiraron). Los campos, combos y botones secundarios son
+  vidrio (blanco con baja opacidad y borde fino), el botón principal va de violeta a magenta, y la tabla y la franja de
+  celdas del simulador son translúcidas. El alto contraste conserva sus colores propios.
+- **Avatar por rol:** la barra superior muestra un escudo dorado para el administrador y una persona violeta para el
+  resto de las cuentas.
+- **Efectos de botón:** `EfectosBoton` pone un ícono a cada botón según su texto y le da su animación: Actualizar
+  gira, Exportar e Importar sacan y meten la flecha, Generar y Limpiar giran, Simular y Ver pulsan. Guardar y
+  Verificar cambian el ícono por un check verde (o una cruz roja si falla) y Eliminar encoge el botón hasta un
+  círculo y abre y cierra la tapa de una papelera. Las que pueden fallar o cancelarse (guardar, eliminar, verificar)
+  las lanza el controlador cuando la acción termina bien, no al hacer clic.
 - **Animaciones:** `Animaciones` reúne las transiciones de JavaFX. Las pestañas y las tarjetas aparecen
   de forma escalonada, los botones reaccionan al pasar el cursor y al pulsarlos, y la retroalimentación
   de Práctica e Intercambio API aparece con un estado correcto o de error.
@@ -503,6 +511,41 @@ pulsa **Generar ejercicio**, revisa los datos y guarda. El ejercicio queda dispo
   desplazamiento) y las celdas activas pulsan. Las escrituras se animan en su posición, sin simular
   intercambios inexistentes; el pivote de Quick Sort se resalta en violeta. En las matrices se resaltan
   las celdas que cambiaron.
+- **Inicio de sesión:** tarjeta de vidrio con dos esquinas cortadas en diagonal (`TarjetaCristal`) sobre un fondo
+  de malla con cintas brillantes que derivan despacio (`Fondo.instalarLogin`). Empieza solo con una pastilla; al
+  pulsarla, los campos brotan de ella como líquido, con un cuello que se estira y se afina (`FormularioLiquido`).
+  Al enviar, los campos se funden de vuelta en la pastilla, que se encoge a un círculo con un giro mientras se
+  verifica (como mínimo 0,8 s, para que se vea) y termina en verde con un check y el nombre; si falla, los campos
+  vuelven a salir y la tarjeta se sacude. Cambiar entre iniciar sesión y crear cuenta encoge la tarjeta a un
+  mosaico con el logo de AlgoMentor (`LogoMarca`) y un anillo de luz, y la expande con el otro formulario, que
+  pone contraseña y confirmación en dos columnas. Con un usuario recordado, la pastilla dice "Continuar como ...".
+  Si falla el inicio de sesión, el aviso sale en rojo con un ícono, los campos se marcan con borde rojo, la pastilla
+  parpadea en rojo y todo se limpia en cuanto el usuario vuelve a escribir.
+  La parte superior de la tarjeta queda anclada, de modo que crece hacia abajo sin saltar, y el cuello líquido solo
+  puentea los huecos entre campos, nunca cruza uno.
+- **Del login a la aplicación:** el login se disuelve con un leve acercamiento mientras la aplicación aparece debajo,
+  la barra lateral se desliza desde la izquierda, la barra superior baja y el contenido de la primera sección entra
+  al final (`MainApp.entrarEnLaAplicacion`). Al cerrar sesión, el login entra con un fundido.
+- **Contadores y tarjetas:** las cifras de Resumen y Progreso cuentan hasta su valor (solo animan si
+  cambian, para no reiniciarse con la actualización automática) y las tarjetas pequeñas de resumen se elevan
+  un poco al pasar el cursor. Al entrar a la aplicación la pantalla se funde suavemente.
+- **Reproducción y pseudocódigo:** el simulador puede avanzar solo (lenta, normal, rápida o muy rápida),
+  mostrar el arreglo como barras con altura proporcional al valor y resaltar en `Pseudocodigo` la línea que
+  ejecuta cada paso. Cada línea declara los tipos de operación que realiza, y una prueba comprueba que todo
+  paso real de todo algoritmo tenga una línea que resaltar.
+- **Grafos y recursividad:** `AlgoritmosExtra` produce pasos con un `EstadoVisual` (celdas, grafo o torres) que
+  la vista dibuja; el grafo de ejemplo es fijo (`GrafoEjemplo`) y los recorridos son deterministas.
+- **Retos y logros:** `DesafioService`, `CuestionarioService` y `LogrosService` son lógica pura con pruebas. Los
+  mejores puntajes se guardan en las preferencias del equipo (`PuntajesLocales`), no en PostgreSQL. Los logros se
+  muestran en la pestaña Logros de Mi progreso y se calculan con las estadísticas que esa pantalla ya carga, sin
+  consultas extra; solo se ven en el perfil propio.
+- **Simulador en dos columnas:** con la ventana ancha, el pseudocódigo va a un costado del estado del algoritmo; con
+  la ventana angosta pasa debajo (`SimuladorController.acomodarPseudocodigo`).
+- **Accesibilidad:** las fuentes del CSS usan `em`, de modo que cambiar el tamaño base escala toda la
+  interfaz; el alto contraste redefine la paleta con la clase `alto-contraste`.
+- **Tutorial:** `Tutorial` oscurece la ventana, ilumina un elemento a la vez con un hueco animado y
+  coloca una tarjeta explicativa al lado (Siguiente, Anterior, Omitir; también flechas y Esc). Se muestra
+  la primera vez y se repite desde Ayuda. Son catorce pasos: bienvenida, barra lateral, tres del simulador (configurar, recorrer los pasos y pseudocódigo), práctica, retos, progreso, guía, búsqueda y grafos, comparador, biblioteca, atajos y ajustes. Está inspirado en el recorrido de la calculadora de matrices.
 - **Progreso:** las barras por habilidad se animan hasta su porcentaje y no se reinician al reutilizar celdas de la tabla.
 
 ---
@@ -514,7 +557,7 @@ src/main/java/ni/edu/uam/algomentor/
 ├── Launcher.java, MainApp.java       Punto de entrada y navegación principal
 ├── controller/                      Controladores JavaFX de los módulos de Aprender y Biblioteca
 ├── engine/                          Motor independiente de JavaFX y PostgreSQL
-│   ├── AlgoritmoOrdenamiento         Contrato de los siete ordenamientos
+│   ├── AlgoritmoOrdenamiento         Contrato de los ordenamientos
 │   ├── BubbleSort, InsertionSort      Ordenamientos por comparación
 │   ├── QuickSort, MergeSort          División y conquista
 │   ├── CountingSort, RadixSort       Ordenamiento por frecuencias y dígitos
@@ -525,7 +568,7 @@ src/main/java/ni/edu/uam/algomentor/
 │   ├── Fraccion, Clasificador        Aritmética exacta y clasificación de sistemas
 │   └── VerificadorOperaciones        Verificación de operaciones de filas
 ├── service/                         Evaluación, registro de intentos, progreso,
-│                                    comparador, terminal e informes PDF
+│                                    comparador e informes PDF
 ├── dao/                             CRUD genérico, acceso a datos y consultas HQL
 ├── model/                           Entidades persistentes del aprendizaje y cuentas
 ├── api/                             Intercambio JSON por HTTP y cliente math.js
@@ -579,7 +622,7 @@ en el orden de `1e-17`. `Fraccion` usa `BigInteger`, compara con cero sin tolera
 fracciones irreducibles.
 
 **Pasos como contrato del motor.** Cada algoritmo devuelve una lista de pasos con su estado y su
-explicación. El simulador solo los recorre, y el audio y la práctica se apoyan en el mismo contrato.
+explicación. El simulador solo los recorre, y la práctica se apoya en el mismo contrato.
 
 **Formato versionado de datos de ejercicios.** `v1;ARREGLO;…` y `v1;MATRIZ;…` permiten cambiar el
 formato sin romper los ejercicios ya guardados; también se aceptan datos simples escritos a mano.
@@ -597,7 +640,7 @@ rebote necesita sobrepasar el valor final.
 **Barras de progreso sin repetir animación.** Las celdas de la tabla se reutilizan al desplazarse;
 la celda recuerda el último porcentaje animado para no reiniciar la barra.
 
-**Catálogo y trazas reutilizables.** `CatalogoAlgoritmos` centraliza los nueve métodos; `TrazaOrdenamiento`
+**Catálogo y trazas reutilizables.** `CatalogoAlgoritmos` centraliza los quince métodos; `TrazaOrdenamiento`
 registra estados anteriores y posteriores, índices y explicaciones. El pivote es un dato opcional de
 `Paso`, y `TipoOperacion` distingue escrituras, comparaciones y distribuciones reales.
 
@@ -699,7 +742,6 @@ y límites visuales con la importación JSON. Los nuevos motores rechazan arregl
   administrador antes de consultar datos globales.
 - **Consultas parametrizadas:** las consultas HQL usan parámetros con nombre (`:perfilId`,
   `:algoritmoId`); no se concatena texto del usuario en las consultas.
-- **Terminal educativa:** solo reconoce comandos propios y nunca ejecuta comandos del sistema operativo.
 - **Nombre de archivo del informe:** los caracteres no válidos del nombre del perfil se reemplazan
   antes de proponer el archivo PDF.
 - **API local:** escucha únicamente en la interfaz de loopback; valida tamaño del lote y contenido antes de la importación.
@@ -711,10 +753,10 @@ y límites visuales con la importación JSON. Los nuevos motores rechazan arregl
 
 ## 9. Pruebas
 
-De acuerdo con el [informe de ampliación del 17 de noviembre de 2026](docs/AMPLIACION_ALGORITMOS.md),
-la última verificación documentada obtuvo **190 pruebas unitarias aprobadas** y **4 pruebas de integración
-JavaFX aprobadas** (194 en la ejecución conjunta, sin fallos, errores ni omisiones).
-Las pruebas contra PostgreSQL real no se ejecutaron en esa sesión y no se declaran aprobadas.
+La última ejecución local (`mvn test` más las pruebas de interfaz JavaFX bajo un display virtual) obtuvo
+**360 pruebas aprobadas**, sin fallos ni omisiones. Las pruebas que usan PostgreSQL real
+(`PersistenciaAprendizajeIT` y `NuevosAlgoritmosPostgresIT`) necesitan la base de datos y no se declaran
+aprobadas en esa ejecución.
 
 ### Ejecución
 
@@ -757,11 +799,16 @@ al terminar, sin recurrir a bases de datos alternativas.
 
 | Área | Clases de prueba |
 |---|---|
-| Ordenamiento | `BubbleSortTest`, `InsertionSortTest`, `QuickSortTest`, `MergeSortTest`, `CountingSortTest`, `RadixSortTest`, `BucketSortTest` |
+| Ordenamiento | `BubbleSortTest`, `InsertionSortTest`, `QuickSortTest`, `MergeSortTest`, `CountingSortTest`, `RadixSortTest`, `BucketSortTest`, `SelectionSortTest`, `ShellSortTest`, `HeapSortTest`, `CocktailSortTest`, `CombSortTest`, `GnomeSortTest`, `FichaAlgoritmoTest`, `PseudocodigoTest` |
 | Álgebra lineal | `GaussTest`, `GaussJordanTest`, `FraccionTest`, `FormatoMatrizTest`, `VerificadorOperacionesTest` |
 | Catálogo y ejercicios | `CatalogoAlgoritmosTest`, `CatalogoSqlTest`, `GeneradorEjerciciosTest`, `EvaluadorPracticaTest`, `EvaluadorPasoMatrizTest`, `EntradaAprendizajeTest` |
 | Persistencia y servicios | `IntentoServiceTest`, `RegistroPracticaServiceTest`, `ProgresoHabilidadServiceTest`, `PerfilServiceTest`, `HabilidadErrorResolverTest`, `CalculoProgresoTest` |
-| Terminal y comparador | `ComandosTerminalTest`, `ComparadorOrdenamientosTest` |
+| Búsqueda, grafos y recursividad | `AlgoritmosExtraTest` |
+| Retos, logros y tutor | `RetosServiceTest`, `TutorServiceTest`, `TutorialTest` |
+| Comparador | `ComparadorOrdenamientosTest` |
+| Barra lateral y efectos de botón | `EfectosBotonTest`, `InterfazLateralIT` |
+| Inicio de sesión animado | `FormularioLiquidoTest`, `LoginLiquidoIT` |
+| Fondo de vidrio | `FondoVidrioIT` |
 | Estadísticas | `EstadisticasDAOTest` |
 | Informe PDF | `ReporteProgresoTemplateTest`, `ReporteProgresoServiceTest`, `RankingYInformeTest`, `ReporteCatalogoTemplateTest`, `ReporteCatalogoServiceTest`, `ReporteMapaCalorTemplateTest`, `ReporteMapaCalorServiceTest`, `MapaCalorErroresDAOTest`, `RegistroInformesTest` |
 | Roles y cuentas | `AutorizacionServiceTest`, `AutenticacionServiceTest`, `LimitadorIntentosTest` |
@@ -783,7 +830,7 @@ los pasos. `Arrays.sort` sirve como referencia de prueba, no como implementació
 |---|---|
 | Simulación | Seleccionar cada algoritmo; generar una entrada y recorrer los pasos en ambos sentidos. |
 | Quick Sort | Comprobar el marcado del pivote y las particiones. |
-| Comparación | Introducir `8,3,6,1,5` y verificar las siete filas de resultados. |
+| Comparación | Introducir `8,3,6,1,5` y verificar las trece filas de resultados. |
 | Persistencia de algoritmos y ejercicios | Crear, consultar y actualizar registros desde Biblioteca; verificar restricciones de eliminación. |
 | Generación de ejercicios | Elegir el algoritmo y dificultad, generar y guardar el ejercicio. |
 | Práctica | Iniciar sesión, elegir un ejercicio y verificar que cada intento se registra en el perfil propio. |
@@ -817,12 +864,11 @@ La rama `main` debe compilar y ejecutarse después de cada integración.
 
 - La consola no muestra mensajes de registro (avisos de JavaFX, información de Hibernate ni errores controlados): se guardan, solo avisos y errores, en `~/.algomentor/algomentor-0.log`. Si algo falla, ese archivo dice por qué. `ConfiguracionLogs` lo configura al iniciar la aplicación y las pruebas.
 - Simular no impone un máximo fijo de enteros al introducir el arreglo manualmente. La fila se centra cuando cabe y se desplaza hasta el elemento activo durante los pasos. Biblioteca, Práctica y Comparar conservan su límite visual de 20, y el formato de almacenamiento mantiene el límite de 30 por compatibilidad. Los arreglos muy grandes requieren más tiempo y memoria porque se conserva el estado de cada paso.
-- Práctica reconoce los nueve algoritmos del catálogo. Los ejercicios deben usar los nombres registrados, como `Quick Sort` o `Gauss-Jordan`.
+- Práctica reconoce los quince algoritmos del catálogo. Los ejercicios deben usar los nombres registrados, como `Quick Sort` o `Gauss-Jordan`.
 - Ejecuta `schema.sql` en una instalación nueva. En una existente, la aplicación completa automáticamente los algoritmos faltantes sin modificar los registros ya presentes; `actualizar-nuevos-algoritmos.sql` sigue disponible para una migración manual. Las cuatro habilidades iniciales deben estar disponibles antes de registrar intentos.
 - La API externa math.js requiere Internet y verifica únicamente sistemas cuadrados con solución única; la solución local sigue disponible ante fallos del servicio.
 - El intercambio es local y está limitado a 500 ejercicios y 1 MB por lote. Ambos equipos deben disponer de los algoritmos correspondientes.
 - Las trazas guardan instantáneas de los estados: las métricas educativas no representan una medición directa de tiempo ni memoria real de ejecución.
-- Los audios del simulador son archivos locales y no se guardan en la base de datos.
 - Hibernate valida el esquema al iniciar (`hbm2ddl.auto=validate`); no lo crea ni lo migra. La única excepción es la tabla `cuenta`, que la aplicación crea si falta antes de validar.
 - El inicio de sesión protege el acceso desde la aplicación, no la base de datos: quien abra PostgreSQL directamente puede ver los datos. Las contraseñas se guardan con PBKDF2-HMAC-SHA256 y sal, nunca en texto plano. Tras 5 intentos fallidos seguidos con un usuario, ese usuario queda bloqueado 30 segundos; el contador se guarda en memoria y se reinicia al cerrar la aplicación.
 - La carpeta `target/` se genera al compilar y no forma parte del repositorio.
@@ -837,6 +883,6 @@ La rama `main` debe compilar y ejecutarse después de cada integración.
 | Geanfranco Alexander Rodriguez Mendieta | [Geanrm30](https://github.com/Geanrm30) | Estructura del proyecto y configuración de la base, esquema PostgreSQL, mapeo de las ocho entidades, `SessionFactory`, motor de algoritmos (Bubble Sort, Insertion Sort, Gauss y Gauss-Jordan, fracciones exactas, verificador de operaciones y generador de ejercicios), tema visual y animaciones. |
 | Anthony Sying Gonzalez Chow | [AnthonySGC](https://github.com/AnthonySGC) | DAO base e interfaz CRUD genérica, persistencia de algoritmos y ejercicios, consultas HQL y estadísticas, gestión y validación de perfiles, registro transaccional de intentos, errores por habilidad, progreso y prueba de integración con rollback. Ampliación de los cinco algoritmos (Quick Sort, Merge Sort, Counting Sort, Radix Sort y Bucket Sort), catálogo, integración con los módulos, migración y pruebas. |
 | Jeremy Josue Gradiz Noguera | [JJGradiz](https://github.com/JJGradiz) | Consumo de la API de repaso en la etapa inicial del proyecto; plantilla JasperReports, generación y exportación del informe PDF y sus pruebas. |
-| Claudio Antonio De La Rocha Acevedo | [Def-Claudingo](https://github.com/Def-Claudingo) | Experiencia JavaFX: navegación, simulador, práctica con evaluación de operaciones y errores por habilidad, terminal, comparador, progreso, audio por paso e integración de la gestión con Hibernate. Intercambio de ejercicios por API, verificación externa con math.js y mejoras de navegación y entrada de matrices. |
+| Claudio Antonio De La Rocha Acevedo | [Def-Claudingo](https://github.com/Def-Claudingo) | Experiencia JavaFX: navegación, simulador, práctica con evaluación de operaciones y errores por habilidad, comparador, progreso e integración de la gestión con Hibernate. Intercambio de ejercicios por API, verificación externa con math.js y mejoras de navegación y entrada de matrices. |
 
 Docente: José A. Durán García · Noviembre 2026

@@ -10,6 +10,18 @@ import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
+import javafx.geometry.Pos;
+import javafx.scene.effect.BoxBlur;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.RadialGradient;
+import javafx.scene.paint.Stop;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -29,6 +41,7 @@ public final class Animaciones {
 
     private static final String CLAVE_ANIMACION = "algomentor.animacion";
     private static final String CLAVE_ESCALA_BOTON = "algomentor.escalaBoton";
+    private static final String CLAVE_ELEVACION = "algomentor.elevacion";
     private static final Interpolator SUAVE = Interpolator.SPLINE(0.16, 1, 0.3, 1);
     private static final Interpolator REBOTE = new Interpolator() {
         @Override
@@ -139,27 +152,145 @@ public final class Animaciones {
 
     public static void instalarEfectosBoton(Scene escena) {
         escena.addEventFilter(MouseEvent.MOUSE_ENTERED_TARGET, evento -> {
-            if (evento.getTarget() instanceof Button boton && !boton.isDisabled()) {
+            if (evento.getTarget() instanceof Button boton && !boton.isDisabled() && !esNavegacion(boton)) {
                 escalarBoton(boton, 1.04, 140);
             }
         });
         escena.addEventFilter(MouseEvent.MOUSE_EXITED_TARGET, evento -> {
-            if (evento.getTarget() instanceof Button boton) {
+            if (evento.getTarget() instanceof Button boton && !esNavegacion(boton)) {
                 escalarBoton(boton, 1, 180);
             }
         });
         escena.addEventFilter(MouseEvent.MOUSE_PRESSED, evento -> {
             Button boton = botonDe(evento.getTarget());
-            if (boton != null && !boton.isDisabled()) {
+            if (boton != null && !boton.isDisabled() && !esNavegacion(boton)) {
                 escalarBoton(boton, 0.95, 90);
             }
         });
         escena.addEventFilter(MouseEvent.MOUSE_RELEASED, evento -> {
             Button boton = botonDe(evento.getTarget());
-            if (boton != null) {
+            if (boton != null && !esNavegacion(boton)) {
                 escalarBoton(boton, boton.isHover() ? 1.04 : 1, 140);
             }
         });
+    }
+
+    /** Cuenta desde el valor mostrado hasta el nuevo; si no cambió, no anima (evita reinicios al refrescar). */
+    public static void contar(Label etiqueta, long hasta) {
+        long desde = 0;
+        try {
+            desde = Long.parseLong(etiqueta.getText().trim());
+        } catch (NumberFormatException e) {
+            // Texto inicial (por ejemplo "—"): se cuenta desde cero.
+        }
+        if (desde == hasta && etiqueta.getText().trim().equals(Long.toString(hasta))) {
+            return;
+        }
+        reiniciar(etiqueta);
+        DoubleProperty valor = new SimpleDoubleProperty(desde);
+        valor.addListener((obs, antes, ahora) -> etiqueta.setText(Long.toString(Math.round(ahora.doubleValue()))));
+        etiqueta.setText(Long.toString(desde));
+        Timeline conteo = new Timeline(new KeyFrame(Duration.millis(900), new KeyValue(valor, hasta, SUAVE)));
+        conteo.setOnFinished(evento -> etiqueta.setText(Long.toString(hasta)));
+        reproducir(etiqueta, conteo);
+    }
+
+    /** Fondo de malla animado detrás del contenido de un {@link StackPane} (inicio de sesión). */
+    public static void fondoAnimado(StackPane raiz) {
+        Fondo.instalar(raiz, false, true);
+    }
+
+    /** Entrada del cuadro de inicio de sesión: escala, desvanece y revela sus hijos en cascada. */
+    public static void entrarTarjetaLogin(Node tarjeta) {
+        reiniciar(tarjeta);
+        tarjeta.setOpacity(0);
+        tarjeta.setScaleX(0.92);
+        tarjeta.setScaleY(0.92);
+        tarjeta.setTranslateY(28);
+        FadeTransition aparecer = new FadeTransition(Duration.millis(450), tarjeta);
+        aparecer.setToValue(1);
+        ScaleTransition crecer = new ScaleTransition(Duration.millis(650), tarjeta);
+        crecer.setToX(1);
+        crecer.setToY(1);
+        crecer.setInterpolator(REBOTE);
+        TranslateTransition subir = new TranslateTransition(Duration.millis(600), tarjeta);
+        subir.setToY(0);
+        subir.setInterpolator(SUAVE);
+        reproducir(tarjeta, new ParallelTransition(aparecer, crecer, subir));
+        if (tarjeta instanceof Parent padre) {
+            List<Node> hijos = new ArrayList<>(padre.getChildrenUnmodifiable());
+            for (int i = 0; i < hijos.size(); i++) {
+                Node hijo = hijos.get(i);
+                hijo.setOpacity(0);
+                hijo.setTranslateY(14);
+                FadeTransition f = new FadeTransition(Duration.millis(360), hijo);
+                f.setToValue(1);
+                TranslateTransition t = new TranslateTransition(Duration.millis(420), hijo);
+                t.setToY(0);
+                t.setInterpolator(SUAVE);
+                ParallelTransition par = new ParallelTransition(f, t);
+                par.setDelay(Duration.millis(220 + i * 110));
+                par.play();
+            }
+        }
+    }
+
+    /** Desvanecimiento suave al cambiar de pantalla completa (por ejemplo, tras iniciar sesión). */
+    public static void fundirEntrada(Node raiz) {
+        raiz.setOpacity(0);
+        FadeTransition aparecer = new FadeTransition(Duration.millis(450), raiz);
+        aparecer.setToValue(1);
+        aparecer.play();
+    }
+
+    /** Las tarjetas pequeñas de resumen se elevan un poco al pasar el cursor; las grandes no se mueven. */
+    public static void instalarEfectosTarjeta(Scene escena) {
+        escena.addEventFilter(MouseEvent.MOUSE_ENTERED_TARGET, evento -> {
+            Node tarjeta = tarjetaDe(evento.getTarget());
+            if (tarjeta != null && evento.getTarget() == tarjeta) {
+                elevar(tarjeta, -4, 1.012);
+            }
+        });
+        escena.addEventFilter(MouseEvent.MOUSE_EXITED_TARGET, evento -> {
+            Node tarjeta = tarjetaDe(evento.getTarget());
+            if (tarjeta != null && evento.getTarget() == tarjeta) {
+                elevar(tarjeta, 0, 1);
+            }
+        });
+    }
+
+    /** Latido de opacidad continuo, por ejemplo para etiquetas de carga. Devuelve la animación para poder detenerla. */
+    public static Animation parpadear(Node nodo) {
+        FadeTransition fundido = new FadeTransition(Duration.millis(700), nodo);
+        fundido.setFromValue(1);
+        fundido.setToValue(0.35);
+        fundido.setAutoReverse(true);
+        fundido.setCycleCount(Animation.INDEFINITE);
+        fundido.play();
+        return fundido;
+    }
+
+    private static Node tarjetaDe(Object objetivo) {
+        if (objetivo instanceof Node nodo && nodo.getStyleClass().contains("summary-card")) {
+            return nodo;
+        }
+        return null;
+    }
+
+    private static void elevar(Node tarjeta, double y, double escala) {
+        if (tarjeta.getProperties().get(CLAVE_ELEVACION) instanceof Animation previa) {
+            previa.stop();
+        }
+        TranslateTransition subir = new TranslateTransition(Duration.millis(220), tarjeta);
+        subir.setToY(y);
+        subir.setInterpolator(SUAVE);
+        ScaleTransition crecer = new ScaleTransition(Duration.millis(220), tarjeta);
+        crecer.setToX(escala);
+        crecer.setToY(escala);
+        crecer.setInterpolator(SUAVE);
+        ParallelTransition elevacion = new ParallelTransition(subir, crecer);
+        tarjeta.getProperties().put(CLAVE_ELEVACION, elevacion);
+        elevacion.play();
     }
 
     public static void animarPestanas(TabPane panel) {
@@ -172,6 +303,10 @@ public final class Animaciones {
     }
 
     public static void entrarContenido(Node raiz) {
+        EfectosBoton.decorar(raiz);
+        if (FondoVidrio.hayCaptura() && raiz instanceof Parent contenedor) {
+            VidrioEsmerilado.decorar(contenedor);
+        }
         if (raiz.getScene() != null && raiz instanceof Parent padre) {
             padre.applyCss();
         }
@@ -187,6 +322,10 @@ public final class Animaciones {
 
     private static List<Node> buscar(Node raiz, String selector) {
         return new ArrayList<>(raiz.lookupAll(selector));
+    }
+
+    private static boolean esNavegacion(Button boton) {
+        return boton.getStyleClass().contains("item-nav");
     }
 
     private static Button botonDe(Object objetivo) {
